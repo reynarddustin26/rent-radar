@@ -1,1 +1,4 @@
-# rent-radar
+Problem
+What it does
+Architecture
+Status
