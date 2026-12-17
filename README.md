@@ -15,4 +15,4 @@ Rent Radar is a personal rental assistant with three main functions:
 ![Rent Radar Architecture](architecture.webp)
 
 ## Status
-Week 1: setup in progress.
+Week 2: pipeline runs on sample data; waiting on Domain API access
