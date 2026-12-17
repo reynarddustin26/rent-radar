@@ -1,0 +1,14 @@
+[
+  {"id": "S1", "source": "sample", "address": "1204/3 Brodie Spark Dr, Wolli Creek", "suburb": "Wolli Creek",
+   "price_text": "$820 per week", "bedrooms": 2, "bathrooms": 1, "parking": 1,
+   "url": "https://example.com/S1"},
+  {"id": "S2", "source": "sample", "address": "15/8 Church Ave, Mascot", "suburb": "Mascot",
+   "price_text": "$780 pw", "bedrooms": 2, "bathrooms": 2, "parking": 1,
+   "url": "https://example.com/S2"},
+  {"id": "S3", "source": "sample", "address": "2101/1 Magdalene Tce, Wolli Creek", "suburb": "Wolli Creek",
+   "price_text": "$950 per week", "bedrooms": 3, "bathrooms": 2, "parking": 1,
+   "url": "https://example.com/S3"},
+  {"id": "S4", "source": "sample", "address": "7/20 Coward St, Mascot", "suburb": "Mascot",
+   "price_text": "$700 per week", "bedrooms": 2, "bathrooms": 1, "parking": 0,
+   "url": "https://example.com/S4"}
+]
