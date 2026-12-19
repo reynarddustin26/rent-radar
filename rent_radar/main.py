@@ -1,12 +1,12 @@
 from .config import load_criteria
 from .filters import matches
 from .sheet import open_sheet, save_listings
-from .sources import SampleSource
+from .sources import GmailAlertsSource
 
 
 def run():
     criteria = load_criteria()
-    source = SampleSource()
+    source = GmailAlertsSource()
     listings = source.get_listings(criteria)
     matching = [l for l in listings if matches(l, criteria)]
     added = save_listings(open_sheet(), matching)
