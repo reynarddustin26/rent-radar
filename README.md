@@ -15,4 +15,4 @@ Rent Radar is a personal rental assistant with three main functions:
 ![Rent Radar Architecture](architecture.webp)
 
 ## Status
-Week 2: pipeline runs on sample data; waiting on Domain API access
+Week 2: pipeline filters listings and saves them to Google Sheets without duplicates (tested with pytest). Listing source: portal email alerts via the Gmail API, since Domain's API is limited to businesses.
