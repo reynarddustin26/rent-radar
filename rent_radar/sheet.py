@@ -1,7 +1,7 @@
 import os
 import gspread
 from dotenv import load_dotenv
-from .models import HEADERS, Listing
+from .models import HEADERS
 
 
 def open_sheet():
@@ -10,17 +10,12 @@ def open_sheet():
     return gc.open_by_key(os.environ["SHEET_ID"]).sheet1
 
 
-def save_listings(ws, listings: list[Listing]) -> int:
+def existing_ids(ws) -> set[str]:
     if ws.row_values(1) != HEADERS:
         ws.update(range_name="A1", values=[HEADERS])
+    return set(ws.col_values(1)[1:])
 
-    seen = set(ws.col_values(1)[1:])  # IDs already in the sheet
-    new_rows = []
-    for listing in listings:
-        if listing.id not in seen:
-            new_rows.append(listing.to_row())
-            seen.add(listing.id)
 
-    if new_rows:
-        ws.append_rows(new_rows, value_input_option="USER_ENTERED")
-    return len(new_rows)
+def save_rows(ws, rows: list[list]) -> None:
+    if rows:
+        ws.append_rows(rows, value_input_option="USER_ENTERED")

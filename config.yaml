@@ -11,3 +11,15 @@ search:
   min_bedrooms: 2
   min_bathrooms: 1
   min_parking: 1
+
+ai:
+  model: claude-haiku-5-5
+  max_reviews_per_run: 25   # cost guard: never review more than this per run
+  draft_min_score: 70       # only draft enquiries for listings this good
+  priorities: |
+    - Walking distance to Wolli Creek or Mascot station
+    - Modern apartment building with air conditioning 
+    - Balcony and good natural light
+    - Secure building, quiet street
+    - Cheaper is better, but under $800 a week is ideal
+    - Close to woolies, coles or any supermarket

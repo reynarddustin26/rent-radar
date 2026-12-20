@@ -20,3 +20,16 @@ class SearchCriteria(BaseModel):
 def load_criteria(path: str = "config.yaml") -> SearchCriteria:
     with open(path, encoding="utf-8") as f:
         return SearchCriteria(**yaml.safe_load(f)["search"])
+
+
+class AiSettings(BaseModel):
+    model: str = "claude-haiku-5-5"
+    priorities: str = ""
+    max_reviews_per_run: int = 25
+    draft_min_score: int = 70
+
+
+def load_ai_settings(path: str = "config.yaml") -> AiSettings:
+    with open(path, encoding="utf-8") as f:
+        return AiSettings(**(yaml.safe_load(f).get("ai") or {}))
+    

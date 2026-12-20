@@ -2,7 +2,8 @@ import re
 from pydantic import BaseModel
 
 HEADERS = ["listing_id", "source", "address", "suburb", "price", "weekly_rent",
-           "beds", "baths", "parking", "url", "status"]
+           "beds", "baths", "parking", "url", "status",
+           "clean_address", "score", "summary", "enquiry_draft"]
 
 
 class Listing(BaseModel):
