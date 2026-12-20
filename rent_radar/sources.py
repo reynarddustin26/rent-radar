@@ -74,7 +74,7 @@ def parse_domain_alert(html: str) -> list[Listing]:
 class GmailAlertsSource:
     """Real listings from portal alert emails in Gmail."""
 
-    def __init__(self, query: str = "label:rent-alerts newer_than:7d"):
+    def __init__(self, query: str = "newer_than:7d"):
         self.query = query
 
     def get_listings(self, criteria) -> list[Listing]:

@@ -1,49 +1,35 @@
-import base64
+import email
+import imaplib
 import os
+from email.header import decode_header, make_header
 
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
-
-SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
-TOKEN_PATH = "credentials/gmail_token.json"
+from dotenv import load_dotenv
 
 
-def gmail_service():
-    creds = None
-    if os.path.exists(TOKEN_PATH):
-        creds = Credentials.from_authorized_user_file(TOKEN_PATH, SCOPES)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file("credentials/oauth_client.json", SCOPES)
-            creds = flow.run_local_server(port=0)
-        with open(TOKEN_PATH, "w") as f:
-            f.write(creds.to_json())
-    return build("gmail", "v1", credentials=creds)
+def _decode(value: str) -> str:
+    return str(make_header(decode_header(value or "")))
 
 
-def html_body(payload) -> str:
-    """Find the HTML part of an email, however deeply it is nested."""
-    data = payload.get("body", {}).get("data")
-    if payload.get("mimeType") == "text/html" and data:
-        return base64.urlsafe_b64decode(data).decode("utf-8", "ignore")
-    for part in payload.get("parts", []):
-        html = html_body(part)
-        if html:
-            return html
+def _html_from(msg) -> str:
+    for part in msg.walk():
+        if part.get_content_type() == "text/html":
+            charset = part.get_content_charset() or "utf-8"
+            return part.get_payload(decode=True).decode(charset, "ignore")
     return ""
 
 
-def fetch_alert_emails(query="label:rent-alerts newer_than:7d") -> list[dict]:
-    service = gmail_service()
-    result = service.users().messages().list(userId="me", q=query).execute()
+def fetch_alert_emails(query: str = "newer_than:7d", label: str = "rent-alerts") -> list[dict]:
+    load_dotenv()
+    imap = imaplib.IMAP4_SSL("imap.gmail.com")
+    imap.login(os.environ["GMAIL_ADDRESS"], os.environ["GMAIL_APP_PASSWORD"])
+    imap.select(f'"{label}"', readonly=True)  # a Gmail label is an IMAP folder
+    _, data = imap.search(None, "X-GM-RAW", f'"{query}"')  # Gmail search syntax
+
     emails = []
-    for m in result.get("messages", []):
-        msg = service.users().messages().get(userId="me", id=m["id"], format="full").execute()
-        headers = {h["name"]: h["value"] for h in msg["payload"]["headers"]}
-        emails.append({"id": m["id"], "from": headers.get("From", ""),
-                       "subject": headers.get("Subject", ""), "html": html_body(msg["payload"])})
+    for num in data[0].split():
+        _, msg_data = imap.fetch(num, "(RFC822)")
+        msg = email.message_from_bytes(msg_data[0][1])
+        emails.append({"id": num.decode(), "from": _decode(msg.get("From")),
+                       "subject": _decode(msg.get("Subject")), "html": _html_from(msg)})
+    imap.logout()
     return emails
